@@ -28,3 +28,6 @@ backups/
 
 .vercel
 .env*
+
+# Generated exports (contain guest PII)
+exports/

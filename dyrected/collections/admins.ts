@@ -7,8 +7,8 @@ import { generalFields } from "./utils.ts";
  * - usher: door staff. Can only use the Check-ins scanner (see dyrected.config.ts
  *   navigation + server/utils/require-admin.ts).
  *
- * Accounts with NO role (e.g. the original shared login) are treated as admin,
- * so everything written as `user.role != 'usher'` keeps working for them.
+ * Every admin login must have role "admin" (run `pnpm db:backfill-admin-roles`
+ * for existing accounts). The admin sidebar only shows items to roles it lists.
  */
 export const ADMIN_ROLES = [
   { label: "Admin (full access)", value: "admin" },
@@ -28,8 +28,8 @@ export const admins = defineCollection({
       label: "Role",
       options: ADMIN_ROLES,
       defaultValue: "usher",
-      admin: { description: "Ushers can only see the check-in scanner. Leave empty/Admin for full access." },
-      // Only non-ushers may change roles (accounts with no role count as admin).
+      admin: { description: "Ushers can only see the check-in scanner." },
+      // Only non-ushers may change roles.
       access: { update: "user.role != 'usher'" },
     }),
     ...generalFields,

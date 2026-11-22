@@ -45,8 +45,12 @@ const dbAdapter = new PostgresAdapter({
   url: process.env.DATABASE_URL || "postgres://localhost:5432/sweetunion",
 });
 
-/** Sidebar rule: everyone except ushers (no role = admin). */
-const NOT_USHER = "user.role != 'usher'";
+/**
+ * Sidebar rule. The server prunes the sidebar from this list of role names
+ * (string expressions are NOT evaluated there), so every non-usher account must
+ * have role "admin" (see scripts/backfill-admin-roles.ts).
+ */
+const NOT_USHER = ["admin"];
 
 export default defineConfig({
   db: dbAdapter,
@@ -66,7 +70,7 @@ export default defineConfig({
     navigation: [
       // ---- Role gating -------------------------------------------------------
       // Ushers (role "usher") only see Check-ins. Everything else is hidden from
-      // their sidebar. Accounts with no role count as admin. This is a UI gate;
+      // their sidebar. Every admin login must have role "admin". This is a UI gate;
       // the check-in API routes and admin-only API routes enforce it server-side
       // (server/utils/require-admin.ts).
       defineWorkspace({ collection: "admins", group: "Collections", access: NOT_USHER }),
@@ -76,7 +80,7 @@ export default defineConfig({
       defineWorkspace({ collection: "rsvp_groups", group: "RSVP", access: NOT_USHER }),
       defineWorkspace({ collection: "rsvp_records", group: "RSVP", access: NOT_USHER }),
       defineWorkspace({ collection: "events", group: "RSVP", access: NOT_USHER }),
-      defineWorkspace({ collection: "check_ins", group: "RSVP", access: "user != null" }),
+      defineWorkspace({ collection: "check_ins", group: "RSVP", access: ["admin", "usher"] }),
       defineWorkspace({ global: "site_settings", group: "Configuration", access: NOT_USHER }),
       defineWorkspace({ global: "asoebi_settings", group: "Configuration", access: NOT_USHER }),
       defineWorkspace({ global: "seating_settings", group: "Configuration", access: NOT_USHER }),
