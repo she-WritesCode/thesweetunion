@@ -106,6 +106,11 @@ const retrySessionOverride = ref<Record<string, string>>({});
 // Queue preview toggle
 const showQueueList = ref(false);
 
+// Collapsible sections
+const section1Open = ref(true);
+const section2Open = ref(true);
+const section3Open = ref(true);
+
 const connectedSessions = computed(() => sessions.value.filter((s) => s.isConnected));
 
 const effectiveSendingSessions = computed(() => {
@@ -633,16 +638,33 @@ onUnmounted(() => {
       <!-- 1. WhatsApp Devices / Multi-Session Hub -->
       <section class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">1. WhatsApp Devices (Multi-Device Support)</h2>
-            <p class="text-xs text-slate-500 mt-0.5">
-              Connect one or more phones by scanning a QR code. Check multiple connected devices to split sending across
-              them.
-            </p>
-          </div>
+          <button
+            type="button"
+            @click="section1Open = !section1Open"
+            class="flex items-start gap-2.5 text-left group"
+          >
+            <span class="mt-0.5 text-slate-400 group-hover:text-slate-700 text-xs transition-transform" :class="section1Open ? 'rotate-90' : ''">
+              ▶
+            </span>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-base font-bold text-slate-900">1. WhatsApp Devices (Multi-Device Support)</h2>
+                <span
+                  class="px-2 py-0.5 text-[11px] font-semibold rounded-full border"
+                  :class="connectedSessions.length > 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'"
+                >
+                  {{ connectedSessions.length }} connected
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Connect one or more phones by scanning a QR code. Check multiple connected devices to split sending across
+                them.
+              </p>
+            </div>
+          </button>
 
           <!-- Add New Device Form -->
-          <form @submit.prevent="addNewDevice" class="flex items-center gap-2">
+          <form v-show="section1Open" @submit.prevent="addNewDevice" class="flex items-center gap-2">
             <input
               v-model="newDeviceName"
               type="text"
@@ -658,6 +680,8 @@ onUnmounted(() => {
             </button>
           </form>
         </div>
+
+        <div v-show="section1Open" class="space-y-4">
 
         <div v-if="!wahaReachable" class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
           Could not reach the WhatsApp server: {{ wahaError }}
@@ -747,15 +771,25 @@ onUnmounted(() => {
             </div>
           </div>
         </div>
+        </div>
       </section>
 
       <!-- 2. Message Composer & Campaign Runner -->
-      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <!-- Left: Template + Test Send -->
         <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-5 space-y-4">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-base font-bold text-slate-900">2. Thank You Message</h2>
-            <div class="flex items-center gap-2">
+            <button
+              type="button"
+              @click="section2Open = !section2Open"
+              class="flex items-center gap-2 text-left group"
+            >
+              <span class="text-slate-400 group-hover:text-slate-700 text-xs transition-transform" :class="section2Open ? 'rotate-90' : ''">
+                ▶
+              </span>
+              <h2 class="text-base font-bold text-slate-900">2. Thank You Message</h2>
+            </button>
+            <div v-show="section2Open" class="flex items-center gap-2">
               <button
                 type="button"
                 @click="messageTemplate = defaultTemplate"
@@ -773,6 +807,8 @@ onUnmounted(() => {
               </button>
             </div>
           </div>
+
+          <div v-show="section2Open" class="space-y-4">
 
           <div v-if="settingsSavedMsg" class="text-xs text-emerald-700 font-medium">{{ settingsSavedMsg }}</div>
 
@@ -848,14 +884,34 @@ onUnmounted(() => {
               </template>
             </div>
           </div>
+          </div>
         </div>
 
         <!-- Right: Campaign Runner -->
         <div
           class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between space-y-4"
         >
+          <div class="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              @click="section3Open = !section3Open"
+              class="flex items-center gap-2 text-left group"
+            >
+              <span class="text-slate-400 group-hover:text-slate-700 text-xs transition-transform" :class="section3Open ? 'rotate-90' : ''">
+                ▶
+              </span>
+              <h2 class="text-base font-bold text-slate-900">3. Send Campaign</h2>
+            </button>
+            <span
+              v-if="campaignState === 'running'"
+              class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-purple-100 text-purple-800"
+            >
+              Sending {{ queueIndex }}/{{ queueSnapshot.length }}
+            </span>
+          </div>
+
+          <div v-show="section3Open" class="space-y-4">
           <div class="space-y-4">
-            <h2 class="text-base font-bold text-slate-900">3. Send Campaign</h2>
 
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Who to send to</label>
@@ -980,6 +1036,7 @@ onUnmounted(() => {
                   : `Or view & send to individual guests (${filteredQueue.length})`
               }}
             </button>
+          </div>
           </div>
         </div>
       </section>
