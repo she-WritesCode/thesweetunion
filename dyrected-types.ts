@@ -193,6 +193,25 @@ export interface Check_ins {
   updatedAt: string;
 }
 
+export interface Thank_you_logs {
+  id: string;
+  guestName: string;
+  rsvpRecord?: Rsvp_records | string;
+  guestId?: string;
+  groupName?: string;
+  phone?: string;
+  normalizedPhone?: string;
+  sessionName?: string;
+  status: "sent" | "failed";
+  message?: string;
+  failureReason?: string;
+  possibleSolution?: string;
+  rawError?: string;
+  attemptedAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface Site_settingsGlobal {
   partnerOneName: string;
   partnerTwoName: string;
@@ -230,6 +249,7 @@ export interface Site_settingsGlobal {
   accountName?: string;
   whatsappSenderName?: string;
   passCampaignConfig?: Record<string, unknown>;
+  thankYouCampaignConfig?: Record<string, unknown>;
 }
 
 export interface Asoebi_settingsGlobal {
@@ -265,6 +285,7 @@ export interface DyrectedSchema {
     rsvp_records: Rsvp_records;
     events: Events;
     check_ins: Check_ins;
+    thank_you_logs: Thank_you_logs;
   };
   globals: {
     site_settings: Site_settingsGlobal;
@@ -298,7 +319,11 @@ declare module "@dyrected/sdk" {
       collectionView: string;
       forms: string;
       viewLayouts: string;
-      pages: "AsoebiCampaignPage" | "PassCampaignPage" | "SeatingPlannerPage";
+      pages:
+        | "AsoebiCampaignPage"
+        | "PassCampaignPage"
+        | "ThankYouCampaignPage"
+        | "SeatingPlannerPage";
       customComponents: string;
     };
   }

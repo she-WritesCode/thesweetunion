@@ -16,6 +16,7 @@ import RecalculateGroupButton from "~/components/admin/RecalculateGroupButton.vu
 import ManageGiftButton from "~/components/admin/ManageGiftButton.vue";
 import AsoebiCampaignManager from "~/components/admin/AsoebiCampaignManager.vue";
 import PassCampaignManager from "~/components/admin/PassCampaignManager.vue";
+import ThankYouCampaignManager from "~/components/admin/ThankYouCampaignManager.vue";
 import SeatingPlanner from "~/components/admin/SeatingPlanner.vue";
 import SendEmailPassAction from "~/components/admin/SendEmailPassAction.vue";
 import ResendConfirmationAction from "~/components/admin/ResendConfirmationAction.vue";
@@ -52,6 +53,7 @@ const adminComponents = {
   RecalculateGroupButton,
   AsoebiCampaignManager,
   PassCampaignManager,
+  ThankYouCampaignManager,
   SendEmailPassAction,
   ResendConfirmationAction,
 
@@ -118,6 +120,9 @@ const adminComponents = {
     "asoebi-campaign": AsoebiCampaignManager,
     AsoebiCampaignManager: AsoebiCampaignManager,
     PassCampaignPage: PassCampaignManager,
+    ThankYouCampaignPage: ThankYouCampaignManager,
+    "thank-you-campaign": ThankYouCampaignManager,
+    ThankYouCampaignManager: ThankYouCampaignManager,
     "pass-campaign": PassCampaignManager,
     PassCampaignManager: PassCampaignManager,
     SeatingPlannerPage: SeatingPlanner,

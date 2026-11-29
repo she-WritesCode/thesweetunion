@@ -35,6 +35,7 @@ import { rsvpGroups } from "./dyrected/collections/rsvp-groups.ts";
 import { rsvpRecords } from "./dyrected/collections/rsvp-records.ts";
 import { events } from "./dyrected/collections/events.ts";
 import { checkIns } from "./dyrected/collections/check-ins.ts";
+import { thankYouLogs } from "./dyrected/collections/thank-you-logs.ts";
 
 // Globals
 import { siteSettings } from "./dyrected/globals/site-settings.ts";
@@ -63,7 +64,7 @@ export default defineConfig({
     from: process.env.EMAIL_FROM || `TheSweetUnion <${process.env.GMAIL_USER}>`,
     send: ({ to, subject, html }: any) => sendEmail({ to, subject, html: html || "" }),
   },
-  collections: [admins, media, wishlistItems, reservations, rsvpGroups, rsvpRecords, events, checkIns],
+  collections: [admins, media, wishlistItems, reservations, rsvpGroups, rsvpRecords, events, checkIns, thankYouLogs],
   globals: [siteSettings, asoebiSettings, seatingSettings],
   admin: {
     branding: { logoText: "TheSweetUnion" },
@@ -81,6 +82,7 @@ export default defineConfig({
       defineWorkspace({ collection: "rsvp_records", group: "RSVP", access: NOT_USHER }),
       defineWorkspace({ collection: "events", group: "RSVP", access: NOT_USHER }),
       defineWorkspace({ collection: "check_ins", group: "RSVP", access: ["admin", "usher"] }),
+      defineWorkspace({ collection: "thank_you_logs", group: "RSVP", access: NOT_USHER }),
       defineWorkspace({ global: "site_settings", group: "Configuration", access: NOT_USHER }),
       defineWorkspace({ global: "asoebi_settings", group: "Configuration", access: NOT_USHER }),
       defineWorkspace({ global: "seating_settings", group: "Configuration", access: NOT_USHER }),
@@ -101,6 +103,15 @@ export default defineConfig({
         group: "RSVP",
         collection: "rsvp_records",
         component: "PassCampaignPage",
+        access: NOT_USHER,
+      }),
+      definePage({
+        slug: "thank-you-campaign",
+        label: "Thank You Campaign",
+        icon: "Heart",
+        group: "RSVP",
+        collection: "rsvp_records",
+        component: "ThankYouCampaignPage",
         access: NOT_USHER,
       }),
       definePage({

@@ -232,6 +232,13 @@ export const siteSettings = defineGlobal({
             description: "Configuration for 4-phone routing and custom template for the wedding pass campaign.",
           },
         }),
+        defineJsonField({
+          name: "thankYouCampaignConfig",
+          label: "Thank You Campaign Configuration",
+          admin: {
+            description: "Configuration for post-wedding thank you WhatsApp campaign (template, devices, pacing).",
+          },
+        }),
       ],
     }),
   ],
