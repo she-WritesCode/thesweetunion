@@ -110,7 +110,7 @@ export default defineEventHandler(async (event) => {
     config: {
       messageTemplate: savedConfig.messageTemplate || DEFAULT_THANK_YOU_TEMPLATE,
       selectedSessions: Array.isArray(savedConfig.selectedSessions) ? savedConfig.selectedSessions : [],
-      delaySeconds: typeof savedConfig.delaySeconds === "number" ? savedConfig.delaySeconds : 30,
+      delaySeconds: typeof savedConfig.delaySeconds === "number" ? savedConfig.delaySeconds : 45,
     },
   };
 });

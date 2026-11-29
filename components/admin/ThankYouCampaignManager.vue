@@ -71,7 +71,7 @@ const logs = ref<SendLogRow[]>([]);
 // Template & Settings
 const messageTemplate = ref("");
 const defaultTemplate = ref("");
-const delaySeconds = ref(30);
+const delaySeconds = ref(45);
 const savingSettings = ref(false);
 const settingsSavedMsg = ref("");
 
@@ -155,11 +155,7 @@ const previewText = computed(() => {
       ? `${sample.leadName} & ${sample.spouseName}`
       : sample.leadName
     : "Tunde & Amaka";
-  const first = (sample?.leadName || "Tunde").split(/\s+/)[0];
-  return (messageTemplate.value || "")
-    .replace(/\[Greeting[^\]]*\]/gi, `Dear ${name},`)
-    .replace(/\[Guest Name\]/gi, name)
-    .replace(/\[First Name\]/gi, first);
+  return (messageTemplate.value || "").replace(/\[Greeting[^\]]*\]/gi, `Hi ${name}!`).replace(/\[Guest Name\]/gi, name);
 });
 
 function pickNextSession(): string {
@@ -523,7 +519,11 @@ async function processNextInQueue() {
     return;
   }
 
-  countdownSeconds.value = Math.max(5, Number(delaySeconds.value) || 30);
+  // Randomized pacing (±35% jitter around the chosen delay) so sends don't look robotic to WhatsApp
+  const base = Math.max(20, Number(delaySeconds.value) || 45);
+  const minWait = Math.max(15, Math.round(base * 0.7));
+  const maxWait = Math.round(base * 1.35);
+  countdownSeconds.value = Math.floor(Math.random() * (maxWait - minWait + 1)) + minWait;
   clearCampaignTimer();
   campaignTimer = setInterval(() => {
     if (campaignState.value !== "running") return;
@@ -585,7 +585,6 @@ onUnmounted(() => {
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h1 class="text-2xl font-bold text-slate-900">Thank You WhatsApp Campaign</h1>
         <p class="text-sm text-slate-500 mt-0.5">
           Connect your WhatsApp phone(s) right here, send thank-you messages, and track every single send attempt.
         </p>
@@ -637,7 +636,8 @@ onUnmounted(() => {
           <div>
             <h2 class="text-base font-bold text-slate-900">1. WhatsApp Devices (Multi-Device Support)</h2>
             <p class="text-xs text-slate-500 mt-0.5">
-              Connect one or more phones by scanning a QR code. Check multiple connected devices to split sending across them.
+              Connect one or more phones by scanning a QR code. Check multiple connected devices to split sending across
+              them.
             </p>
           </div>
 
@@ -665,7 +665,10 @@ onUnmounted(() => {
         <div v-if="deviceError" class="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
           {{ deviceError }}
         </div>
-        <div v-if="deviceNotice" class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
+        <div
+          v-if="deviceNotice"
+          class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800"
+        >
           {{ deviceNotice }}
         </div>
 
@@ -694,9 +697,7 @@ onUnmounted(() => {
                     Linked: <span class="font-medium text-slate-700">+{{ s.phone }}</span>
                     <span v-if="s.pushName && s.pushName !== s.name"> ({{ s.pushName }})</span>
                   </template>
-                  <template v-else>
-                    Not linked to a phone yet
-                  </template>
+                  <template v-else> Not linked to a phone yet </template>
                 </div>
               </div>
 
@@ -781,6 +782,7 @@ onUnmounted(() => {
               type="button"
               @click="insertToken('[Greeting]')"
               class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-mono text-[11px]"
+              title="Randomly rotates between Hi, Dear, and Hello"
             >
               [Greeting]
             </button>
@@ -791,13 +793,7 @@ onUnmounted(() => {
             >
               [Guest Name]
             </button>
-            <button
-              type="button"
-              @click="insertToken('[First Name]')"
-              class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-mono text-[11px]"
-            >
-              [First Name]
-            </button>
+            <span class="text-[11px] text-slate-400 ml-1">([Greeting] rotates Hi / Dear / Hello)</span>
           </div>
 
           <textarea
@@ -822,10 +818,7 @@ onUnmounted(() => {
                 placeholder="Your WhatsApp number (e.g. 08012345678)"
                 class="px-3 py-1.5 text-xs border border-slate-300 rounded-lg w-56"
               />
-              <select
-                v-model="testSession"
-                class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"
-              >
+              <select v-model="testSession" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
                 <option v-for="s in sessions" :key="s.name" :value="s.name">
                   {{ s.name }} ({{ s.isConnected ? "Connected" : s.status }})
                 </option>
@@ -842,7 +835,11 @@ onUnmounted(() => {
             <div
               v-if="testResult"
               class="p-2.5 rounded-lg text-xs"
-              :class="testResult.success ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'"
+              :class="
+                testResult.success
+                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                  : 'bg-rose-50 text-rose-800 border border-rose-200'
+              "
             >
               <template v-if="testResult.success">✓ Test message sent! Check your WhatsApp.</template>
               <template v-else>
@@ -854,7 +851,9 @@ onUnmounted(() => {
         </div>
 
         <!-- Right: Campaign Runner -->
-        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between space-y-4">
+        <div
+          class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between space-y-4"
+        >
           <div class="space-y-4">
             <h2 class="text-base font-bold text-slate-900">3. Send Campaign</h2>
 
@@ -874,17 +873,17 @@ onUnmounted(() => {
 
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">
-                Wait time between messages (keeps WhatsApp safe)
+                Wait time between messages (randomized ±35% to prevent WhatsApp bans)
               </label>
               <select
                 v-model.number="delaySeconds"
                 class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
               >
-                <option :value="15">15 seconds (Fast)</option>
-                <option :value="30">30 seconds (Recommended)</option>
-                <option :value="45">45 seconds (Safe)</option>
-                <option :value="60">60 seconds (Extra Safe)</option>
-                <option :value="90">90 seconds (Ultra Safe)</option>
+                <option :value="30">~30 seconds (21–41s random)</option>
+                <option :value="45">~45 seconds (32–61s random — Recommended)</option>
+                <option :value="60">~60 seconds (42–81s random — Safe)</option>
+                <option :value="90">~90 seconds (63–122s random — Extra Safe)</option>
+                <option :value="120">~2 minutes (84–162s random — Ultra Safe)</option>
               </select>
             </div>
 
@@ -904,7 +903,10 @@ onUnmounted(() => {
             </div>
 
             <!-- Live Progress -->
-            <div v-if="campaignState !== 'idle'" class="p-3.5 rounded-xl bg-purple-50 border border-purple-200 space-y-2">
+            <div
+              v-if="campaignState !== 'idle'"
+              class="p-3.5 rounded-xl bg-purple-50 border border-purple-200 space-y-2"
+            >
               <div class="flex items-center justify-between text-xs font-semibold text-purple-900">
                 <span>
                   {{
@@ -972,7 +974,11 @@ onUnmounted(() => {
               @click="showQueueList = !showQueueList"
               class="w-full text-xs text-slate-600 hover:text-slate-900 py-1 underline"
             >
-              {{ showQueueList ? "Hide individual guest queue" : `Or view & send to individual guests (${filteredQueue.length})` }}
+              {{
+                showQueueList
+                  ? "Hide individual guest queue"
+                  : `Or view & send to individual guests (${filteredQueue.length})`
+              }}
             </button>
           </div>
         </div>
@@ -995,9 +1001,13 @@ onUnmounted(() => {
             <div>
               <div class="font-semibold text-slate-900">
                 {{ g.leadName }}
-                <span v-if="g.hasSpouse && g.spouseName" class="text-slate-500 font-normal">&amp; {{ g.spouseName }}</span>
+                <span v-if="g.hasSpouse && g.spouseName" class="text-slate-500 font-normal"
+                  >&amp; {{ g.spouseName }}</span
+                >
               </div>
-              <div class="text-slate-500">{{ g.leadPhone || "No phone on file" }} • {{ g.groupName || "No group" }}</div>
+              <div class="text-slate-500">
+                {{ g.leadPhone || "No phone on file" }} • {{ g.groupName || "No group" }}
+              </div>
             </div>
             <button
               type="button"
@@ -1058,7 +1068,10 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <div v-if="filteredLogs.length === 0" class="p-8 text-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl">
+        <div
+          v-if="filteredLogs.length === 0"
+          class="p-8 text-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl"
+        >
           No send attempts recorded yet for this filter.
         </div>
 
@@ -1117,7 +1130,10 @@ onUnmounted(() => {
                   </template>
                   <template v-else>
                     <div class="text-rose-800 font-semibold">Why: {{ row.failureReason }}</div>
-                    <div v-if="row.possibleSolution" class="p-2 rounded-md bg-amber-50 border border-amber-200 text-amber-950">
+                    <div
+                      v-if="row.possibleSolution"
+                      class="p-2 rounded-md bg-amber-50 border border-amber-200 text-amber-950"
+                    >
                       <strong>Possible solution:</strong> {{ row.possibleSolution }}
                     </div>
                     <button
@@ -1131,7 +1147,8 @@ onUnmounted(() => {
                     <pre
                       v-if="expandedRawErrors[row.id]"
                       class="p-2 rounded bg-slate-900 text-slate-100 text-[10px] whitespace-pre-wrap break-all"
-                    >{{ row.rawError }}</pre>
+                      >{{ row.rawError }}</pre
+                    >
                   </template>
 
                   <div v-if="row.message">
@@ -1198,7 +1215,10 @@ onUnmounted(() => {
           </button>
         </div>
 
-        <div v-if="qrStatus === 'WORKING'" class="p-6 text-center bg-emerald-50 border border-emerald-200 rounded-xl space-y-2">
+        <div
+          v-if="qrStatus === 'WORKING'"
+          class="p-6 text-center bg-emerald-50 border border-emerald-200 rounded-xl space-y-2"
+        >
           <div class="text-3xl">✅</div>
           <div class="text-base font-bold text-emerald-900">WhatsApp Connected!</div>
           <div v-if="qrConnectedPhone" class="text-xs text-emerald-800">Linked phone: +{{ qrConnectedPhone }}</div>
@@ -1212,7 +1232,9 @@ onUnmounted(() => {
         </div>
 
         <div v-else class="space-y-4">
-          <div class="flex items-center justify-center min-h-[240px] bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div
+            class="flex items-center justify-center min-h-[240px] bg-slate-50 border border-slate-200 rounded-xl p-4"
+          >
             <img v-if="qrDataUrl" :src="qrDataUrl" alt="WhatsApp QR Code" class="w-56 h-56 object-contain" />
             <div v-else-if="qrError" class="text-xs text-rose-700 text-center space-y-2">
               <div>{{ qrError }}</div>

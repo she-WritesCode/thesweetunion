@@ -11,7 +11,6 @@ const ROTATING_GREETINGS = [
   "Dear [Guest Name],",
   "Hi [Guest Name]!",
   "Hello [Guest Name],",
-  "Dearest [Guest Name],",
 ];
 
 export function renderThankYouTemplate(
@@ -19,7 +18,6 @@ export function renderThankYouTemplate(
   guest: { leadName?: string; spouseName?: string; hasSpouse?: boolean },
 ): string {
   const leadName = (guest.leadName || "").trim() || "Friend";
-  const firstName = leadName.split(/\s+/)[0] || leadName;
   const hasSpouse = Boolean(guest.hasSpouse && guest.spouseName?.trim());
   const fullGuestName = hasSpouse ? `${leadName} & ${guest.spouseName!.trim()}` : leadName;
 
@@ -38,9 +36,6 @@ export function renderThankYouTemplate(
     "Guest Name": fullGuestName,
     guest_name: fullGuestName,
     guestName: fullGuestName,
-    "First Name": firstName,
-    first_name: firstName,
-    firstName: firstName,
   };
 
   for (const [key, val] of Object.entries(replacements)) {
